@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fishing Tracker - API Test Client</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1050px;
+      margin: 35px auto;
+      padding: 0 20px;
+      color: #243247;
+      background: #f4f7fb;
+    }
+    h1 { color: #164e63; }
+    .panel {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #dce4ed;
+    }
+    button {
+      padding: 12px 20px;
+      background: #087e8b;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    input {
+      padding: 10px;
+      margin: 5px;
+      border: 1px solid #ccd5df;
+      border-radius: 5px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    th { background: #eaf2f7; }
+    .pass { color: #16703b; font-weight: bold; }
+    .fail { color: #b42318; font-weight: bold; }
+    #summary { font-weight: bold; margin: 15px 0; }
+    #details {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 250px;
+      overflow-y: auto;
+      background: #f1f5f9;
+      padding: 12px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Fishing Tracker API Test Client</h1>
+<p>ASE 230 - Project 2 | Laravel, MySQL, Docker, Sanctum</p>
+
+<div class="panel">
+  <h2>Demo Authentication</h2>
+
+  <label>
+    Email:
+    <input id="email" type="email"
+           value="fishing@example.com">
+  </label>
+
+  <label>
+    Password:
+    <input id="password" type="password"
+           value="Fishing123!">
+  </label>
+
+  <p>
+    <button id="runButton" onclick="runTests()">
+      Run All API Tests
+    </button>
+  </p>
+
+  <p id="summary">Tests have not been run.</p>
+</div>
+
+<div class="panel">
+  <h2>API Test Results</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Test</th>
+        <th>Expected</th>
+        <th>Actual</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody id="results"></tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>Response Details</h2>
+  <pre id="details">No requests sent.</pre>
+</div>
+
+<script>
+"use strict";
+
+// Module 2 adaptation:
+// Bearer Token APIs, run1-5-tests/index.html
+// Adapted for the Project 1 Fishing Tracker domain.
+
+const API = "/api";
+
+let token = "";
+let passed = 0;
+let failed = 0;
+
+const results = document.getElementById("results");
+const details = document.getElementById("details");
+const summary = document.getElementById("summary");
+const runButton = document.getElementById("runButton");
+
+// Send a fetch request to the Laravel API.
+async function apiRequest(method, path, body = null, auth = "none") {
+  const headers = {
+    "Accept": "application/json"
+  };
+
+  if (body !== null) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (auth === "valid") {
+    headers["Authorization"] = "Bearer " + token;
+  } else if (auth === "invalid") {
+    headers["Authorization"] = "Bearer invalid-token";
+  }
+
+  const options = { method, headers };
+
+  if (body !== null) {
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(API + path, options);
+
+  const raw = await response.text();
+  let data;
+
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = { raw };
+  }
+
+  return {
+    status: response.status,
+    data
+  };
+}
+
+// Record expected and actual status codes.
+function recordResult(name, expected, actual, data = null) {
+  const success = expected === actual;
+
+  if (success) {
+    passed++;
+  } else {
+    failed++;
+  }
+
+  const row = document.createElement("tr");
+
+  const values = [
+    name,
+    expected,
+    actual,
+    success ? "PASS" : "FAIL"
+  ];
+
+  values.forEach((value, index) => {
+    const cell = document.createElement("td");
+    cell.textContent = value;
+
+    if (index === 3) {
+      cell.className = success ? "pass" : "fail";
+    }
+
+    row.appendChild(cell);
+  });
+
+  results.appendChild(row);
+
+  if (!success) {
+    details.textContent +=
+      "\n\nFAILED: " + name +
+      "\nExpected: " + expected +
+      "\nActual: " + actual +
+      "\nResponse: " + JSON.stringify(data, null, 2);
+  }
+
+  summary.textContent =
+    `Passed: ${passed} | Failed: ${failed}`;
+}
+
+// Execute and check one API request.
+async function test(name, method, path, expected,
+                    body = null, auth = "none") {
+  const response = await apiRequest(method, path, body, auth);
+
+  recordResult(name, expected, response.status, response.data);
+
+  return response;
+}
+
+// Require a successful response before using its ID.
+function requireId(response, label) {
+  if (!response.data ||
+      !Number.isInteger(Number(response.data.id))) {
+    throw new Error("Could not obtain " + label + " ID.");
+  }
+
+  return response.data.id;
+}
+
+async function runTests() {
+  runButton.disabled = true;
+  results.innerHTML = "";
+  details.textContent = "Running API tests...";
+  passed = 0;
+  failed = 0;
+  token = "";
+
+  let tripId = null;
+  let catchId = null;
+  let loggedOut = false;
+
+  const tripData = {
+    location: "Browser Test Lake",
+    trip_date: "2026-11-27",
+    weather: "Sunny",
+    notes: "Created by HTML test client"
+  };
+
+  try {
+    // ======================================
+    // Sanctum login
+    // ======================================
+
+    const login = await test(
+      "POST /login",
+      "POST", "/login", 200,
+      {
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+      }
+    );
+
+    token = login.data.token || "";
+
+    if (!token) {
+      throw new Error("Login did not return a Sanctum token.");
+    }
+
+    // ======================================
+    // Trip endpoints
+    // ======================================
+
+    await test(
+      "GET all trips",
+      "GET", "/trips", 200
+    );
+
+    await test(
+      "POST trip - missing token",
+      "POST", "/trips", 401, tripData
+    );
+
+    await test(
+      "POST trip - invalid token",
+      "POST", "/trips", 401, tripData, "invalid"
+    );
+
+    const createdTrip = await test(
+      "POST trip - valid token",
+      "POST", "/trips", 201, tripData, "valid"
+    );
+
+    tripId = requireId(createdTrip, "trip");
+
+    await test(
+      "GET trip by ID",
+      "GET", `/trips/${tripId}`, 200
+    );
+
+    await test(
+      "PUT update trip",
+      "PUT", `/trips/${tripId}`, 200,
+      {
+        location: "Updated Browser Test Lake",
+        trip_date: "2026-11-27",
+        weather: "Cloudy",
+        notes: "Updated through browser"
+      }
+    );
+
+    // ======================================
+    // Catch endpoints
+    // ======================================
+
+    await test(
+      "GET all catches",
+      "GET", "/catches", 200
+    );
+
+    const createdCatch = await test(
+      "POST create catch",
+      "POST", "/catches", 201,
+      {
+        trip_id: tripId,
+        species: "Saugeye",
+        weight: 2.5,
+        length: 15,
+        notes: "Browser test catch"
+      }
+    );
+
+    catchId = requireId(createdCatch, "catch");
+
+    await test(
+      "GET catch by ID",
+      "GET", `/catches/${catchId}`, 200
+    );
+
+    await test(
+      "PUT update catch",
+      "PUT", `/catches/${catchId}`, 200,
+      {
+        species: "Crappie",
+        weight: 1.25,
+        length: 12,
+        notes: "Updated through browser"
+      }
+    );
+
+    // Trip deletion must be blocked while
+    // a catch still belongs to the trip.
+    await test(
+      "DELETE trip with existing catch",
+      "DELETE", `/trips/${tripId}`, 409,
+      null, "valid"
+    );
+
+    await test(
+      "DELETE catch",
+      "DELETE", `/catches/${catchId}`, 200
+    );
+
+    catchId = null;
+
+    // ======================================
+    // Protected trip deletion
+    // ======================================
+
+    await test(
+      "DELETE trip - missing token",
+      "DELETE", `/trips/${tripId}`, 401
+    );
+
+    await test(
+      "DELETE trip - invalid token",
+      "DELETE", `/trips/${tripId}`, 401,
+      null, "invalid"
+    );
+
+    await test(
+      "DELETE trip - valid token",
+      "DELETE", `/trips/${tripId}`, 200,
+      null, "valid"
+    );
+
+    tripId = null;
+
+    // ======================================
+    // Validation and error handling
+    // ======================================
+
+    await test(
+      "POST trip - invalid input",
+      "POST", "/trips", 422,
+      { weather: "Sunny" }, "valid"
+    );
+
+    await test(
+      "GET nonexistent trip",
+      "GET", "/trips/999999", 404
+    );
+
+    await test(
+      "GET nonexistent catch",
+      "GET", "/catches/999999", 404
+    );
+
+    await test(
+      "POST invalid trip - missing token",
+      "POST", "/trips", 401,
+      { weather: "Sunny" }
+    );
+
+    // ======================================
+    // Logout and revoked token
+    // ======================================
+
+    const logout = await test(
+      "POST logout",
+      "POST", "/logout", 200,
+      null, "valid"
+    );
+
+    loggedOut = logout.status === 200;
+
+    await test(
+      "POST trip - revoked token",
+      "POST", "/trips", 401,
+      tripData, "valid"
+    );
+
+  } catch (error) {
+    failed++;
+
+    details.textContent +=
+      "\n\nTEST EXECUTION ERROR:\n" + error.message;
+
+    summary.textContent =
+      `Passed: ${passed} | Failed: ${failed}`;
+
+  } finally {
+    // Attempt cleanup if an earlier test stopped execution.
+    // Cleanup uses the current token before logging out.
+    if (!loggedOut && token) {
+      try {
+        if (catchId !== null) {
+          await apiRequest(
+            "DELETE", `/catches/${catchId}`
+          );
+        }
+
+        if (tripId !== null) {
+          await apiRequest(
+            "DELETE", `/trips/${tripId}`,
+            null, "valid"
+          );
+        }
+
+        await apiRequest(
+          "POST", "/logout", null, "valid"
+        );
+      } catch (error) {
+        details.textContent +=
+          "\nCleanup warning: " + error.message;
+      }
+    }
+
+    token = "";
+    runButton.disabled = false;
+
+    details.textContent +=
+      "\n\nTesting finished.";
+
+    summary.textContent =
+      `Passed: ${passed} | Failed: ${failed}`;
+  }
+}
+</script>
+
+</body>
+</html>

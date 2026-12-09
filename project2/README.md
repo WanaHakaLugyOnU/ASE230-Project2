@@ -1,0 +1,213 @@
+# ASE 230 – Project 2: Fishing Trip & Catch Tracking API
+
+## Project Overview
+
+This project converts my Project 1 Fishing Trip & Catch Tracking REST API from PHP and PDO into a Laravel 13 application.
+
+The API allows users to record fishing trips and catches, update fishing records, retrieve fishing history, and delete records. Laravel Eloquent provides database access, MySQL stores the records, and Laravel Sanctum provides Bearer token authentication.
+
+The application runs in Docker containers using PHP 8.4-FPM, MySQL 8.0, and NGINX.
+
+## Project Structure
+
+```text
+project2/
+├── code/
+│   ├── setup.sh
+│   ├── docker-compose.yml
+│   ├── env.example
+│   ├── test_curl.sh
+│   ├── docker/
+│   │   ├── nginx/nginx.conf
+│   │   ├── php/Dockerfile
+│   │   └── mysql/Dockerfile
+│   └── api-src/
+│       ├── README.md
+│       ├── routes/api.php
+│       ├── app/
+│       │   ├── Models/
+│       │   │   ├── Trip.php
+│       │   │   └── FishingCatch.php
+│       │   └── Http/Controllers/Api/
+│       │       ├── AuthController.php
+│       │       ├── TripController.php
+│       │       └── CatchController.php
+│       ├── database/
+│       │   ├── migrations/
+│       │   └── seeders/
+│       └── public/test_client.html
+├── presentation/
+├── plan/
+└── README.md
+```
+
+The `code/laravel/` directory is generated during installation and is not included in the final submission. The permanent Laravel application source files are stored under `code/api-src/`.
+
+## REST API Endpoints
+
+All endpoints use the `/api` prefix.
+
+| # | Method | Endpoint | Authentication |
+|---|---|---|---|
+| 1 | GET | `/api/trips` | Public |
+| 2 | GET | `/api/trips/{id}` | Public |
+| 3 | POST | `/api/trips` | Bearer token required |
+| 4 | PUT | `/api/trips/{id}` | Public |
+| 5 | DELETE | `/api/trips/{id}` | Bearer token required |
+| 6 | GET | `/api/catches` | Public |
+| 7 | GET | `/api/catches/{id}` | Public |
+| 8 | POST | `/api/catches` | Public |
+| 9 | PUT | `/api/catches/{id}` | Public |
+| 10 | DELETE | `/api/catches/{id}` | Public |
+| – | POST | `/api/login` | Public |
+| – | POST | `/api/logout` | Bearer token required |
+
+The application uses Laravel validation and returns appropriate HTTP status codes, including:
+
+- `200 OK` – Successful request.
+- `201 Created` – New record created.
+- `401 Unauthorized` – Missing, invalid, or revoked authentication token.
+- `404 Not Found` – Requested record does not exist.
+- `409 Conflict` – Attempt to delete a trip containing catches.
+- `422 Unprocessable Content` – Submitted data fails validation.
+
+## Installation
+
+### Prerequisites
+
+- Docker Desktop with Docker Compose
+- WSL2 with Ubuntu when running on Windows
+- Internet access to download Docker images and Laravel dependencies
+
+Local installations of PHP, Composer, and MySQL are not required.
+
+### Deploy the Application
+
+From the `code/` directory, run:
+
+```bash
+bash setup.sh
+```
+
+The setup script automatically:
+
+1. Checks Docker and Docker Compose.
+2. Creates the Docker environment configuration when needed.
+3. Builds the PHP and MySQL images.
+4. Starts the MySQL database.
+5. Creates a Laravel 13 application if one does not exist.
+6. Installs Laravel Sanctum.
+7. Configures the Laravel database connection.
+8. Copies the Fishing Tracker models, controllers, routes, migrations, seeders, and browser client from `api-src/`.
+9. Registers API routes and configures Sanctum authentication.
+10. Starts NGINX, PHP, and MySQL.
+11. Runs database migrations and seeders.
+
+After installation, the application is available at:
+
+**API:** http://localhost:8000/api/trips
+
+**Browser test client:** http://localhost:8000/test_client.html
+
+The setup script can also be executed again against an existing installation.
+
+## Demo Authentication
+
+The seeded development account is:
+
+**Email:** `fishing@example.com`
+
+**Password:** `Fishing123!`
+
+These credentials are only for local classroom testing.
+
+To obtain a Sanctum token:
+
+```bash
+curl -X POST http://localhost:8000/api/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"fishing@example.com","password":"Fishing123!"}'
+```
+
+The response includes a Bearer token, which can be passed in the `Authorization` header when accessing protected endpoints. Logging out revokes the current token.
+
+## Testing
+
+### Automated Shell Tests
+
+From the `code/` directory:
+
+```bash
+bash test_curl.sh
+```
+
+The script tests all 10 CRUD endpoints, Sanctum authentication, missing and invalid tokens, token revocation, validation errors, missing records, and deletion conflicts.
+
+**Verified results:**
+
+```text
+TEST SUMMARY
+Passed: 23
+Failed: 0
+```
+
+### Browser Testing
+
+Open http://localhost:8000/test_client.html.
+
+The HTML client uses JavaScript `fetch()` to test API requests. It logs in with Sanctum, creates and updates fishing records, tests protected endpoints, checks expected and actual HTTP statuses, and cleans up temporary records.
+
+**Verified results: 22 passed, 0 failed.**
+
+The HTML test client must be opened through NGINX using `http://localhost:8000/`, not directly through a `file://` URL.
+
+### Fresh Installation Verification
+
+The project was also tested in a separate directory with:
+
+- No existing Laravel application.
+- A new Docker Compose project.
+- A new MySQL database volume.
+- Port 8001 to avoid conflicting with the development installation.
+
+Laravel 13, Sanctum, all six migrations, and the database seeder installed successfully. The fresh installation returned HTTP 200 for `GET /api/trips`, and all 23 automated shell tests passed.
+
+## Stop or Reset the Application
+
+From `code/`:
+
+```bash
+docker compose down
+```
+
+This stops the containers while preserving the MySQL volume.
+
+To remove the containers and their database volume:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** The second command deletes database data.
+
+## Hugo Documentation Site
+
+The project documentation will be included in the `presentation/` directory and built using Hugo.
+
+The documentation will cover the Fishing Tracker API, authentication, Docker deployment, and testing.
+
+Repository and published-site URLs will be added after the Hugo site and GitHub Actions deployment are completed.
+
+## Sources and Adaptations
+
+| Source | What I adapted | Changes made |
+|---|---|---|
+| ASE 230 Project 1 | Fishing Trip & Catch Tracking API | Replaced PHP/PDO implementation with Laravel controllers, Eloquent models, migrations, and validation |
+| Module 2 – Laravel Bearer Token APIs | Authentication and API testing examples | Adapted login, token authorization, logout, and tests to the Fishing Tracker |
+| Module 3 – Containerizing Laravel with Docker | Docker Compose, PHP, MySQL, and NGINX configuration | Configured the Fishing Tracker services, networking, database, and one-command setup |
+| Module 3 – Hugo Portfolio | Hugo project structure and documentation approach | To be completed with original Fishing Tracker documentation |
+| Module 3 – GitHub.io Hugo Deployment | GitHub Actions publishing workflow | To be configured for the final Hugo repository |
+
+
+

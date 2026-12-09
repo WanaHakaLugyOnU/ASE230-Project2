@@ -1,0 +1,9 @@
+**/.env
+**/.env.*
+!**/env.example
+**/vendor/
+**/node_modules/
+**/.hugo_build.lock
+project2/code/laravel/
+project2/presentation/public/
+project2/presentation/resources/
