@@ -150,7 +150,7 @@
 - [x] I tested the README instructions exactly as written.
 - [x] I cited the course files I adapted, other sources, and any AI help in the README.
 - [x] I pushed both GitHub repositories and verified the published site and a second update.
-- [x] I copied the contents of `presentation/` to the root of my `yourusername.github.io` repository and renamed `gitignore` to `.gitignore` and `github/` to `.github/` there; `hugo.toml` and `.github/workflows/hugo.yml` are at that repository's root.
+- [x] I copied the contents of `presentation/` to the root of my `wanahakalugyonu.github.io` repository and renamed `gitignore` to `.gitignore` and `github/` to `.github/` there; `hugo.toml` and `.github/workflows/hugo.yml` are at that repository's root.
 - [x] I started from a copy of `submission_example/` renamed to `project2/`, and my ZIP contains the folder `project2/` (not `submission_example/`).
 - [x] My ZIP includes `code/api-src/`, `env.example`, `gitignore`, and `github/workflows/hugo.yml`, and excludes `vendor/`, `node_modules/`, `code/laravel/`, `presentation/public/`, and real secrets.
 - [x] My ZIP contains **no hidden files** (no names starting with a dot, no `__MACOSX`): `unzip -l project2.zip | grep -E '/\.|__MACOSX'` prints nothing.
