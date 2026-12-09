@@ -43,6 +43,12 @@ project2/
 
 The `code/laravel/` directory is generated during installation and is not included in the final submission. The permanent Laravel application source files are stored under `code/api-src/`.
 
+## Project Links
+
+- **Project 2 Code Repository:** https://github.com/WanaHakaLugyOnU/ASE230-Project2
+- **Hugo Documentation Repository:** https://github.com/WanaHakaLugyOnU/wanahakalugyonu.github.io
+- **Published Website:** https://wanahakalugyonu.github.io/
+
 ## REST API Endpoints
 
 All endpoints use the `/api` prefix.
@@ -191,23 +197,64 @@ docker compose down -v
 
 **Warning:** The second command deletes database data.
 
+
 ## Hugo Documentation Site
 
-The project documentation will be included in the `presentation/` directory and built using Hugo.
+The Fishing Tracker documentation website was created using Hugo and published through GitHub Pages.
 
-The documentation will cover the Fishing Tracker API, authentication, Docker deployment, and testing.
+**Published Website:** https://wanahakalugyonu.github.io/
 
-Repository and published-site URLs will be added after the Hugo site and GitHub Actions deployment are completed.
+**GitHub Repository:** https://github.com/WanaHakaLugyOnU/wanahakalugyonu.github.io
+
+The Hugo source files are included in the `presentation/` directory.
+
+The documentation includes:
+
+- **Home:** Project overview, technologies, and testing results.
+- **About:** Background information and project details.
+- **Projects:** Links to the API tutorial and Docker deployment documentation.
+- **API Tutorial:** Documentation for all 10 REST API endpoints, Sanctum authentication, request examples, and responses.
+- **Docker Deployment:** Docker Compose architecture, installation instructions, testing results, screenshots, and troubleshooting information.
+
+### GitHub Actions Deployment
+
+The website is automatically built and published using GitHub Actions when changes are pushed to the `main` branch.
+
+The deployment workflow installs Hugo, generates the production website using `hugo --minify`, uploads the generated files, and deploys them to GitHub Pages.
+
+The initial deployment and a subsequent content update were successfully completed.
+
+The second update added a Deployment Verification section to the homepage, confirming that changes pushed to GitHub are automatically published.
+
+### Build Locally
+
+From the `presentation/` directory:
+
+```bash
+hugo server -D
+```
+
+Preview the website at http://localhost:1313/.
+
+To generate the production website:
+
+```bash
+hugo --minify
+```
+
+The generated `presentation/public/` directory is excluded from the final Canvas submission.
 
 ## Sources and Adaptations
 
 | Source | What I adapted | Changes made |
 |---|---|---|
-| ASE 230 Project 1 | Fishing Trip & Catch Tracking API | Replaced PHP/PDO implementation with Laravel controllers, Eloquent models, migrations, and validation |
-| Module 2 – Laravel Bearer Token APIs | Authentication and API testing examples | Adapted login, token authorization, logout, and tests to the Fishing Tracker |
-| Module 3 – Containerizing Laravel with Docker | Docker Compose, PHP, MySQL, and NGINX configuration | Configured the Fishing Tracker services, networking, database, and one-command setup |
-| Module 3 – Hugo Portfolio | Hugo project structure and documentation approach | To be completed with original Fishing Tracker documentation |
-| Module 3 – GitHub.io Hugo Deployment | GitHub Actions publishing workflow | To be configured for the final Hugo repository |
+| ASE 230 Project 1 | Fishing Trip & Catch Tracking REST API | Rebuilt the original PHP/PDO implementation using Laravel 13, Eloquent models, controllers, migrations, and validation |
+| Module 2 – Laravel Bearer Token APIs | Sanctum authentication and API testing examples | Adapted login, Bearer token authorization, logout, protected endpoints, and automated tests for Fishing Tracker |
+| Module 3 – Containerizing Laravel with Docker | Docker Compose, PHP-FPM, MySQL, NGINX, and deployment script examples | Configured three Docker services, database networking, health checks, and a one-command `setup.sh` deployment |
+| Module 3 – Hugo Portfolio | Hugo layouts, page structure, Markdown content, and CSS | Created Fishing Tracker documentation covering the API, authentication, Docker deployment, and testing |
+| Module 3 – GitHub.io Hugo Deployment | GitHub Actions workflow and GitHub Pages publishing process | Adapted the workflow to build the Hugo website, upload the generated site, and deploy through GitHub Actions |
 
+### AI Assistance
 
+ChatGPT was used to assist with troubleshooting technical issues and improving project documentation.
 

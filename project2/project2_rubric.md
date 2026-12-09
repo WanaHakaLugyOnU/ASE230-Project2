@@ -17,10 +17,10 @@
 
 ## Links
 
-- Code repository: Pending verification
+- Code repository: https://github.com/WanaHakaLugyOnU/ASE230-Project2
 - Hugo repository: https://github.com/WanaHakaLugyOnU/wanahakalugyonu.github.io
 - Published site URL: https://wanahakalugyonu.github.io/
-- ZIP file name and size: ASE230_Project2_Submission.zip (update size after packaging)
+- ZIP file name and size: ASE230_Project2_Submission.zip 
 - Screenshot paths:
   - presentation/static/images/docker-ps.png
   - presentation/static/images/curl-tests.png
