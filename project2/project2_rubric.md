@@ -21,13 +21,13 @@
 - Hugo repository: https://github.com/WanaHakaLugyOnU/wanahakalugyonu.github.io
 - Published site URL: https://wanahakalugyonu.github.io/
 - ZIP file name and size: ASE230_Project2_Submission.zip 
-- Screenshot paths:
-  - presentation/static/images/docker-ps.png
-  - presentation/static/images/curl-tests.png
-  - presentation/static/images/browser-tests.png
-  - presentation/static/images/github-actions-success.png
-  - presentation/static/images/hugo-live-site.png
-  - presentation/static/images/docker-api-verification.png
+- Screenshot evidence:
+  - [Docker Containers](presentation/static/images/docker-ps.png)
+  - [Automated API Tests](presentation/static/images/curl-tests.png)
+  - [Browser API Tests](presentation/static/images/browser-tests.png)
+  - [Docker and API Verification](presentation/static/images/docker-api-verification.png)
+  - [Successful GitHub Actions](presentation/static/images/github-actions-success.png)
+  - [Published Hugo Website](presentation/static/images/hugo-live-site.png)
 ---
 
 ## 1. Laravel REST API (35)
